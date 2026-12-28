@@ -1,0 +1,6 @@
+node_modules/
+.docusaurus/
+build/
+docs/reference/
+docs/api/
+.tmp/

@@ -1,0 +1,2847 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "chain8-node",
+    "description": "Sentin8 Chain8:Node - settlement chain, deterministic state machine, finality",
+    "license": {
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
+    },
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/accounts/{id}/balance": {
+      "get": {
+        "tags": [
+          "node"
+        ],
+        "summary": "`GET /v1/accounts/{id}/balance`",
+        "operationId": "account_balances",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Account identifier",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Balances",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BalanceView"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing chain8:node:accounts:read"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:accounts:read": []
+          }
+        ],
+        "description": "Account balances.\n\nRead one accounted balance across all assets."
+      }
+    },
+    "/v1/admin/accounts": {
+      "get": {
+        "tags": [
+          "admin-ui"
+        ],
+        "summary": "`GET /v1/admin/accounts`",
+        "operationId": "admin_accounts",
+        "responses": {
+          "200": {
+            "description": "Account rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {}
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks a chain8:node read scope"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:accounts:read": []
+          }
+        ],
+        "description": "Admin accounts.\n\nadmitted accounts."
+      }
+    },
+    "/v1/admin/assets": {
+      "get": {
+        "tags": [
+          "admin-ui"
+        ],
+        "summary": "`GET /v1/admin/assets`",
+        "operationId": "admin_assets",
+        "responses": {
+          "200": {
+            "description": "Asset registry rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {}
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks a chain8:node read scope"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:blocks:read": []
+          }
+        ],
+        "description": "Admin assets.\n\nregistered assets."
+      },
+      "post": {
+        "tags": [
+          "admin-ui"
+        ],
+        "summary": "`POST /v1/admin/assets`",
+        "description": "# Errors\n\nReturns a validation or authorization refusal, or redirects to the asset\nlist.\n\nregister one asset row from the admin form.",
+        "operationId": "admin_register_asset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Asset registered (SDUI redirect)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid asset row"
+          },
+          "403": {
+            "description": "Caller lacks chain8:node:blocks:write"
+          },
+          "409": {
+            "description": "Asset already registered"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:blocks:write": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/assets/seed": {
+      "post": {
+        "tags": [
+          "admin-ui"
+        ],
+        "summary": "`POST /v1/admin/assets/seed`",
+        "description": "Applies the embedded profile idempotently: an asset already registered is\nleft as the operator left it, and a new one starts in draft.\n\n# Errors\n\nReturns a validation or authorization refusal, or redirects to the asset\nlist.\n\nload the deployment asset profile.",
+        "operationId": "admin_seed_assets",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Asset profile applied (SDUI redirect)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid asset profile"
+          },
+          "403": {
+            "description": "Caller lacks chain8:node:blocks:write"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:blocks:write": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/assets/{id}/activate": {
+      "post": {
+        "tags": [
+          "admin-ui"
+        ],
+        "summary": "`POST /v1/admin/assets/{id}/activate`",
+        "description": "# Errors\n\nReturns an authorization refusal, a missing asset, or an invalid status\ntransition.\n\nmove an asset to active.",
+        "operationId": "admin_activate_asset",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Asset identifier",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Asset activated (SDUI redirect)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUiResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks chain8:node:blocks:write"
+          },
+          "404": {
+            "description": "Asset not found"
+          },
+          "409": {
+            "description": "Invalid status transition"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:blocks:write": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/assets/{id}/retire": {
+      "post": {
+        "tags": [
+          "admin-ui"
+        ],
+        "summary": "`POST /v1/admin/assets/{id}/retire`",
+        "description": "# Errors\n\nReturns an authorization refusal, a missing asset, or an invalid status\ntransition.\n\nretire an asset.",
+        "operationId": "admin_retire_asset",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Asset identifier",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Asset retired (SDUI redirect)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUiResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks chain8:node:blocks:write"
+          },
+          "404": {
+            "description": "Asset not found"
+          },
+          "409": {
+            "description": "Invalid status transition"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:blocks:write": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/assets/{id}/suspend": {
+      "post": {
+        "tags": [
+          "admin-ui"
+        ],
+        "summary": "`POST /v1/admin/assets/{id}/suspend`",
+        "description": "# Errors\n\nReturns an authorization refusal, a missing asset, or an invalid status\ntransition.\n\nsuspend an active asset.",
+        "operationId": "admin_suspend_asset",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Asset identifier",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Asset suspended (SDUI redirect)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUiResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks chain8:node:blocks:write"
+          },
+          "404": {
+            "description": "Asset not found"
+          },
+          "409": {
+            "description": "Invalid status transition"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:blocks:write": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/blocks": {
+      "get": {
+        "tags": [
+          "admin-ui"
+        ],
+        "summary": "`GET /v1/admin/blocks`",
+        "operationId": "admin_blocks",
+        "responses": {
+          "200": {
+            "description": "Block rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {}
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks a chain8:node read scope"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:blocks:read": []
+          }
+        ],
+        "description": "Admin blocks.\n\ncommitted block headers."
+      }
+    },
+    "/v1/admin/day-closes": {
+      "get": {
+        "tags": [
+          "admin-ui"
+        ],
+        "summary": "`GET /v1/admin/day-closes`",
+        "operationId": "admin_day_closes",
+        "responses": {
+          "200": {
+            "description": "Day close rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {}
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks a chain8:node read scope"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:blocks:read": []
+          }
+        ],
+        "description": "Admin day closes.\n\npinned day-close exposure."
+      }
+    },
+    "/v1/admin/operations": {
+      "get": {
+        "tags": [
+          "admin-ui"
+        ],
+        "summary": "`GET /v1/admin/operations`",
+        "operationId": "admin_operations",
+        "responses": {
+          "200": {
+            "description": "Operation rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {}
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks a chain8:node read scope"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:operations:read": []
+          }
+        ],
+        "description": "Admin operations.\n\noperation intake records."
+      },
+      "post": {
+        "tags": [
+          "admin-ui"
+        ],
+        "summary": "`POST /v1/admin/operations`",
+        "description": "# Errors\n\nReturns a validation or authorization refusal; on success it records the\nintake through the public handler and redirects to the operations list.\n\noperation intake from the admin form.",
+        "operationId": "admin_accept_operation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Operation recorded (SDUI redirect)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid operation fields"
+          },
+          "403": {
+            "description": "Caller lacks chain8:node:operations:write"
+          },
+          "409": {
+            "description": "Idempotency conflict"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:operations:write": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/overview": {
+      "get": {
+        "tags": [
+          "admin-ui"
+        ],
+        "summary": "`GET /v1/admin/overview`",
+        "operationId": "admin_overview",
+        "responses": {
+          "200": {
+            "description": "Node posture counters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {}
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks a chain8:node read scope"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:supply:read": []
+          }
+        ],
+        "description": "Admin overview.\n\nsettlement posture counters."
+      }
+    },
+    "/v1/admin/ui/{page}": {
+      "get": {
+        "tags": [
+          "admin-ui"
+        ],
+        "summary": "`GET /v1/admin/ui/{page}`",
+        "operationId": "get_admin_ui",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "description": "Admin UI page route",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SDUI page definition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUiResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks a chain8:node read scope"
+          },
+          "404": {
+            "description": "Unknown page"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:blocks:read": []
+          }
+        ],
+        "description": "Get admin ui.\n\nSDUI page definitions for the node surface."
+      }
+    },
+    "/v1/admin/validators": {
+      "get": {
+        "tags": [
+          "admin-ui"
+        ],
+        "summary": "`GET /v1/admin/validators`",
+        "operationId": "admin_validators",
+        "responses": {
+          "200": {
+            "description": "Validator rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {}
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks a chain8:node read scope"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:blocks:read": []
+          }
+        ],
+        "description": "Admin validators.\n\nvalidator set rows."
+      }
+    },
+    "/v1/admin/votes": {
+      "get": {
+        "tags": [
+          "admin-ui"
+        ],
+        "summary": "`GET /v1/admin/votes`",
+        "operationId": "admin_votes",
+        "responses": {
+          "200": {
+            "description": "Vote rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {}
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks a chain8:node read scope"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:blocks:read": []
+          }
+        ],
+        "description": "Admin votes.\n\nvalidator vote intents."
+      }
+    },
+    "/v1/blocks": {
+      "post": {
+        "tags": [
+          "node"
+        ],
+        "summary": "`POST /v1/blocks`",
+        "operationId": "commit_block",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockCommitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Block committed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockCommitView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid block or signature"
+          },
+          "403": {
+            "description": "Missing chain8:node:blocks:write"
+          },
+          "409": {
+            "description": "Height already committed"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:blocks:write": []
+          }
+        ],
+        "description": "Commit block.\n\nCommit a certified block of signed operations and persist the resulting state."
+      }
+    },
+    "/v1/blocks/{height}": {
+      "get": {
+        "tags": [
+          "node"
+        ],
+        "summary": "`GET /v1/blocks/{height}`",
+        "operationId": "block",
+        "parameters": [
+          {
+            "name": "height",
+            "in": "path",
+            "description": "Block height",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Block header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing chain8:node:blocks:read"
+          },
+          "404": {
+            "description": "Block not found"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:blocks:read": []
+          }
+        ],
+        "description": "Block .\n\nRead a committed block header at one height."
+      }
+    },
+    "/v1/day-closes": {
+      "get": {
+        "tags": [
+          "node"
+        ],
+        "summary": "`GET /v1/day-closes`",
+        "operationId": "day_close",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "description": "Asset identifier.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "day",
+            "in": "path",
+            "description": "Calendar ordinal.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Day close",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayCloseView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing chain8:node:blocks:read"
+          },
+          "404": {
+            "description": "Close not found"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:blocks:read": []
+          }
+        ],
+        "description": "Day close.\n\nRead the pinned day-close exposure for one asset."
+      }
+    },
+    "/v1/genesis": {
+      "post": {
+        "tags": [
+          "node"
+        ],
+        "summary": "`POST /v1/genesis`",
+        "operationId": "initialize_genesis",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenesisRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Genesis state root",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenesisView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid keys or rules"
+          },
+          "403": {
+            "description": "Missing chain8:node:genesis:write"
+          },
+          "409": {
+            "description": "Genesis already initialized"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:genesis:write": []
+          }
+        ],
+        "description": "Initialize genesis.\n\nInitialize the chain state snapshot idempotently from approved keys and rules."
+      }
+    },
+    "/v1/health": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "`GET /v1/health`",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Liveness",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthBuild"
+                }
+              }
+            }
+          }
+        },
+        "description": "Health .\n\nLiveness probe for Captain."
+      }
+    },
+    "/v1/operations": {
+      "post": {
+        "tags": [
+          "node"
+        ],
+        "summary": "`POST /v1/operations`",
+        "operationId": "accept_operation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Operation accepted"
+          },
+          "403": {
+            "description": "Missing chain8:node:operations:write"
+          },
+          "409": {
+            "description": "Idempotency conflict"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:operations:write": []
+          }
+        ],
+        "description": "Accept operation.\n\nInitialize an operation intake record before block execution."
+      }
+    },
+    "/v1/operations/{id}": {
+      "get": {
+        "tags": [
+          "node"
+        ],
+        "summary": "`GET /v1/operations/{id}`",
+        "operationId": "get_operation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Operation identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing chain8:node:operations:read"
+          },
+          "404": {
+            "description": "Operation not found"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:operations:read": []
+          }
+        ],
+        "description": "Get operation.\n\nRead the stored outcome of one operation."
+      }
+    },
+    "/v1/state-root/{height}": {
+      "get": {
+        "tags": [
+          "node"
+        ],
+        "summary": "`GET /v1/state-root/{height}`",
+        "operationId": "state_root",
+        "parameters": [
+          {
+            "name": "height",
+            "in": "path",
+            "description": "Block height",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "State root"
+          },
+          "403": {
+            "description": "Missing chain8:node:blocks:read"
+          },
+          "404": {
+            "description": "Height not found"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:blocks:read": []
+          }
+        ],
+        "description": "State root.\n\nRead the canonical state root at one height."
+      }
+    },
+    "/v1/supply": {
+      "get": {
+        "tags": [
+          "node"
+        ],
+        "summary": "`GET /v1/supply`",
+        "operationId": "supply",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "description": "Asset identifier.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "at_height",
+            "in": "path",
+            "description": "Optional pinned height; the current tip is used when omitted.",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Supply and claims",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing chain8:node:supply:read"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:supply:read": []
+          }
+        ],
+        "description": "Supply .\n\nRead circulating supply and reserved claims at a pinned height or the tip."
+      }
+    },
+    "/v1/validator-sets": {
+      "post": {
+        "tags": [
+          "node"
+        ],
+        "summary": "`POST /v1/validator-sets`",
+        "operationId": "register_validators",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidatorSetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Validator set stored"
+          },
+          "400": {
+            "description": "Invalid validator set"
+          },
+          "403": {
+            "description": "Missing chain8:node:validators:write"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:validators:write": []
+          }
+        ],
+        "description": "Register validators.\n\nRegister or replace a validator set for an epoch."
+      }
+    },
+    "/v1/votes": {
+      "post": {
+        "tags": [
+          "node"
+        ],
+        "summary": "`POST /v1/votes`",
+        "operationId": "record_vote",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Vote recorded"
+          },
+          "403": {
+            "description": "Missing chain8:node:votes:write"
+          },
+          "409": {
+            "description": "Conflicting or stale vote position"
+          }
+        },
+        "security": [
+          {
+            "chain8:node:votes:write": []
+          }
+        ],
+        "description": "Record vote.\n\nRecord a validator's vote intent and return its acceptance."
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdminUiAction": {
+        "type": "object",
+        "description": "An action button shown in the page header.",
+        "required": [
+          "label",
+          "action_type"
+        ],
+        "properties": {
+          "action_type": {
+            "$ref": "#/components/schemas/AdminUiActionType",
+            "description": "The action kind (link / submit / dialog)."
+          },
+          "endpoint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Endpoint to POST to (for submit actions)."
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Material Icons code point (hex string) for the button."
+          },
+          "label": {
+            "type": "string",
+            "description": "Button label."
+          },
+          "route": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Route to navigate to (for link actions)."
+          }
+        }
+      },
+      "AdminUiActionType": {
+        "type": "string",
+        "description": "The kind of a header action button.",
+        "enum": [
+          "link",
+          "submit",
+          "dialog"
+        ]
+      },
+      "AdminUiPage": {
+        "type": "object",
+        "description": "A complete admin UI page definition returned by `GET /v1/admin/ui/{page}`.",
+        "required": [
+          "title",
+          "widgets"
+        ],
+        "properties": {
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminUiAction"
+            },
+            "description": "Optional actions shown in the page header (buttons)."
+          },
+          "title": {
+            "type": "string",
+            "description": "The page title (shown in breadcrumb and header)."
+          },
+          "widgets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SduiWidget"
+            },
+            "description": "The root widget tree."
+          }
+        }
+      },
+      "AdminUiResponse": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "Render this page definition.",
+            "required": [
+              "page",
+              "response_type"
+            ],
+            "properties": {
+              "page": {
+                "$ref": "#/components/schemas/AdminUiPage",
+                "description": "The page definition to render."
+              },
+              "response_type": {
+                "type": "string",
+                "enum": [
+                  "page"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Redirect to this route (e.g. after a successful form submission).",
+            "required": [
+              "route",
+              "response_type"
+            ],
+            "properties": {
+              "response_type": {
+                "type": "string",
+                "enum": [
+                  "redirect"
+                ]
+              },
+              "route": {
+                "type": "string",
+                "description": "The route to navigate to."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "An error occurred (validation error, server error, etc.).",
+            "required": [
+              "message",
+              "response_type"
+            ],
+            "properties": {
+              "field_errors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FieldError"
+                },
+                "description": "Per-field validation errors, when applicable."
+              },
+              "message": {
+                "type": "string",
+                "description": "Human-readable error message."
+              },
+              "response_type": {
+                "type": "string",
+                "enum": [
+                  "error"
+                ]
+              }
+            }
+          }
+        ],
+        "description": "The response from an admin UI endpoint.\n\n- `GET /v1/admin/ui/{page}` → `AdminUiResponse::Page(page_def)`\n- `POST /v1/admin/{resource}` → `AdminUiResponse::Page(updated_page_def)` or `AdminUiResponse::Redirect(route)`"
+      },
+      "AssetRuleInput": {
+        "type": "object",
+        "description": "Asset rule input for genesis.",
+        "required": [
+          "asset_id",
+          "issuer",
+          "reserve",
+          "par",
+          "cap_bps",
+          "version"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Asset identifier."
+          },
+          "cap_bps": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Redemption fee cap in basis points.",
+            "minimum": 0
+          },
+          "issuer": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Issuer authority key identifier."
+          },
+          "par": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Par value in fiat minor units."
+          },
+          "reserve": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Reserve authority key identifier."
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rule version."
+          }
+        }
+      },
+      "BalanceView": {
+        "type": "object",
+        "description": "Account balance for one asset.",
+        "required": [
+          "asset_id",
+          "account_id",
+          "units",
+          "updated_height"
+        ],
+        "properties": {
+          "account_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Holder account identifier."
+          },
+          "asset_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Asset identifier."
+          },
+          "units": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Committed units."
+          },
+          "updated_height": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Height at which the balance was last updated."
+          }
+        }
+      },
+      "BlockCommitRequest": {
+        "type": "object",
+        "description": "Block commit body.",
+        "required": [
+          "chain",
+          "environment",
+          "epoch",
+          "round",
+          "operations",
+          "certificate"
+        ],
+        "properties": {
+          "certificate": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CertificateVote"
+            },
+            "description": "Certifying validator identity and signature pairs."
+          },
+          "chain": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Protocol chain identifier."
+          },
+          "environment": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Protocol environment identifier."
+          },
+          "epoch": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Current validator epoch."
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignedOperation"
+            },
+            "description": "Ordered signed operations."
+          },
+          "round": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Consensus round that formed the certificate."
+          }
+        }
+      },
+      "BlockCommitView": {
+        "type": "object",
+        "description": "Result of committing one block.",
+        "required": [
+          "height",
+          "state_root",
+          "block_id",
+          "operations"
+        ],
+        "properties": {
+          "block_id": {
+            "type": "string",
+            "description": "Hex-encoded block identity."
+          },
+          "height": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Committed height."
+          },
+          "operations": {
+            "type": "integer",
+            "description": "Number of operations applied.",
+            "minimum": 0
+          },
+          "state_root": {
+            "type": "string",
+            "description": "Hex-encoded state root."
+          }
+        }
+      },
+      "BlockView": {
+        "type": "object",
+        "description": "Committed block header.",
+        "required": [
+          "height",
+          "state_root",
+          "block_id",
+          "epoch"
+        ],
+        "properties": {
+          "block_id": {
+            "type": "string",
+            "description": "Block identity, hex encoded."
+          },
+          "epoch": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Validator epoch that certified it."
+          },
+          "height": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Block height."
+          },
+          "state_root": {
+            "type": "string",
+            "description": "Committed state root, hex encoded."
+          }
+        }
+      },
+      "ButtonType": {
+        "type": "string",
+        "description": "Button visual style.",
+        "enum": [
+          "primary",
+          "secondary",
+          "danger",
+          "ghost",
+          "link"
+        ]
+      },
+      "CertificateVote": {
+        "type": "object",
+        "description": "Certificate vote in a commit request.",
+        "required": [
+          "validator",
+          "signature"
+        ],
+        "properties": {
+          "signature": {
+            "type": "string",
+            "description": "ML-DSA-65 signature, hex encoded."
+          },
+          "validator": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Validator identity."
+          }
+        }
+      },
+      "ChartType": {
+        "type": "string",
+        "description": "Chart kind.",
+        "enum": [
+          "bar",
+          "line",
+          "pie"
+        ]
+      },
+      "ContainerDirection": {
+        "type": "string",
+        "description": "Layout direction for a container's children.",
+        "enum": [
+          "vertical",
+          "horizontal"
+        ]
+      },
+      "DayCloseView": {
+        "type": "object",
+        "description": "Day-close exposure fixed by the reserve marker.",
+        "required": [
+          "asset_id",
+          "ordinal",
+          "cutoff",
+          "height",
+          "supply",
+          "reserved"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Asset identifier."
+          },
+          "cutoff": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Cutoff instant."
+          },
+          "height": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Height of the marker."
+          },
+          "ordinal": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Calendar ordinal."
+          },
+          "reserved": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Gross claims pinned at the close."
+          },
+          "supply": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Supply pinned at the close."
+          }
+        }
+      },
+      "FieldCondition": {
+        "type": "object",
+        "description": "A visibility condition for a form field.",
+        "required": [
+          "field",
+          "equals"
+        ],
+        "properties": {
+          "equals": {
+            "description": "The value that must match for this field to be visible."
+          },
+          "field": {
+            "type": "string",
+            "description": "The key of the field whose value to check."
+          }
+        }
+      },
+      "FieldError": {
+        "type": "object",
+        "description": "A per-field validation error.",
+        "required": [
+          "field",
+          "message"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "The form field key the error refers to."
+          },
+          "message": {
+            "type": "string",
+            "description": "The validation message shown under the field."
+          }
+        }
+      },
+      "FormFieldOption": {
+        "type": "object",
+        "description": "One choice of a select-type form field.",
+        "required": [
+          "value",
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The displayed label."
+          },
+          "value": {
+            "type": "string",
+            "description": "The submitted value."
+          }
+        }
+      },
+      "FormFieldType": {
+        "type": "string",
+        "description": "Input widget type for a form field.",
+        "enum": [
+          "text",
+          "email",
+          "password",
+          "number",
+          "decimal",
+          "date",
+          "date_time",
+          "select",
+          "multiselect",
+          "autocomplete",
+          "checkbox",
+          "toggle",
+          "textarea",
+          "file",
+          "hidden",
+          "key_value"
+        ]
+      },
+      "FormFieldValidation": {
+        "type": "object",
+        "description": "Validation constraints for a form field.",
+        "properties": {
+          "custom_message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Message overriding the default validation error."
+          },
+          "max": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Maximum numeric value."
+          },
+          "max_length": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Maximum string length.",
+            "minimum": 0
+          },
+          "min": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Minimum numeric value."
+          },
+          "min_length": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Minimum string length.",
+            "minimum": 0
+          },
+          "pattern": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Regex pattern the value must match."
+          }
+        }
+      },
+      "FormMethod": {
+        "type": "string",
+        "description": "HTTP method used for form submission.",
+        "enum": [
+          "post",
+          "put"
+        ]
+      },
+      "GenesisRequest": {
+        "type": "object",
+        "description": "Genesis body.",
+        "required": [
+          "chain",
+          "environment",
+          "keys",
+          "rules"
+        ],
+        "properties": {
+          "chain": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Protocol chain identifier."
+          },
+          "environment": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Protocol environment identifier."
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicKeyInput"
+            },
+            "description": "Trusted actor public keys."
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssetRuleInput"
+            },
+            "description": "Asset rules."
+          }
+        }
+      },
+      "GenesisView": {
+        "type": "object",
+        "description": "Genesis result.",
+        "required": [
+          "state_root"
+        ],
+        "properties": {
+          "state_root": {
+            "type": "string",
+            "description": "Hex-encoded initial state root."
+          }
+        }
+      },
+      "HealthBuild": {
+        "type": "object",
+        "description": "Liveness payload returned by `GET /v1/health`.",
+        "required": [
+          "status",
+          "service",
+          "version",
+          "build"
+        ],
+        "properties": {
+          "build": {
+            "type": "string",
+            "description": "Build hash."
+          },
+          "service": {
+            "type": "string",
+            "description": "Service short name."
+          },
+          "status": {
+            "type": "string",
+            "description": "`ok` while the process is live."
+          },
+          "version": {
+            "type": "string",
+            "description": "Build identity."
+          }
+        }
+      },
+      "OperationView": {
+        "type": "object",
+        "description": "Operation outcome view.",
+        "required": [
+          "operation_id",
+          "idempotency_key",
+          "kind",
+          "asset_id",
+          "actor_id",
+          "sequence",
+          "outcome"
+        ],
+        "properties": {
+          "actor_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Actor identifier."
+          },
+          "asset_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Asset identifier."
+          },
+          "block_height": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Committed height when committed."
+          },
+          "error_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Rejection code when rejected."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Request idempotency key."
+          },
+          "kind": {
+            "type": "string",
+            "description": "Operation kind."
+          },
+          "operation_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Operation identity."
+          },
+          "outcome": {
+            "type": "string",
+            "description": "Current outcome."
+          },
+          "sequence": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Actor sequence."
+          }
+        }
+      },
+      "PublicKeyInput": {
+        "type": "object",
+        "description": "Public key input for genesis.",
+        "required": [
+          "actor_id",
+          "key"
+        ],
+        "properties": {
+          "actor_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Actor identifier."
+          },
+          "key": {
+            "type": "string",
+            "description": "ML-DSA-65 verifying key, hex encoded."
+          }
+        }
+      },
+      "SduiWidget": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "children"
+            ],
+            "properties": {
+              "children": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SduiWidget"
+                },
+                "description": "Child widgets.\n\n`no_recursion` keeps the derive from forwarding the reference\ncollection back into [`SduiWidget`]'s manual `ToSchema::schemas` -\nrecursion terminates at the `$ref` (see the SduiWidget schema impl)."
+              },
+              "direction": {
+                "$ref": "#/components/schemas/ContainerDirection",
+                "description": "Layout direction of the children."
+              },
+              "padding": {
+                "type": "number",
+                "format": "double",
+                "description": "Outer padding."
+              },
+              "spacing": {
+                "type": "number",
+                "format": "double",
+                "description": "Gap between children."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "container"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "text"
+            ],
+            "properties": {
+              "align": {
+                "$ref": "#/components/schemas/TextAlign",
+                "description": "Text alignment."
+              },
+              "max_lines": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "int32",
+                "description": "Maximum lines before ellipsis.",
+                "minimum": 0
+              },
+              "text": {
+                "type": "string",
+                "description": "The text content."
+              },
+              "text_type": {
+                "$ref": "#/components/schemas/WidgetTextType",
+                "description": "Style variant."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "columns",
+              "data_endpoint"
+            ],
+            "properties": {
+              "columns": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WidgetDataTableColumn"
+                },
+                "description": "Column definitions."
+              },
+              "data_endpoint": {
+                "type": "string",
+                "description": "The data endpoint to fetch rows (relative to the service's `/v1/admin/` prefix).\nE.g. `\"/accounts\"` → `GET /v1/admin/accounts`."
+              },
+              "empty_message": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Message shown when there are no rows."
+              },
+              "filterable": {
+                "type": "boolean",
+                "description": "Whether column filtering is enabled."
+              },
+              "page_size": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Rows per page (0 = renderer default).",
+                "minimum": 0
+              },
+              "row_actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WidgetButton"
+                },
+                "description": "Per-row action buttons. Each button's route/endpoint supports `{row.id}` substitution."
+              },
+              "row_link": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Optional row click action - navigates to this route with `{row.id}` substitution."
+              },
+              "sortable": {
+                "type": "boolean",
+                "description": "Whether column sorting is enabled."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "data_table"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "fields",
+              "submit_endpoint"
+            ],
+            "properties": {
+              "cancel_label": {
+                "type": "string",
+                "description": "Cancel button label."
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WidgetFormField"
+                },
+                "description": "Form fields in render order."
+              },
+              "method": {
+                "$ref": "#/components/schemas/FormMethod",
+                "description": "HTTP method for submission."
+              },
+              "submit_endpoint": {
+                "type": "string",
+                "description": "The endpoint to POST the form data to (relative to `/v1/admin/`).\nE.g. `\"/accounts\"` → `POST /v1/admin/accounts`."
+              },
+              "submit_label": {
+                "type": "string",
+                "description": "Submit button label."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "form"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "label"
+            ],
+            "properties": {
+              "button_type": {
+                "$ref": "#/components/schemas/ButtonType",
+                "description": "Visual/emphasis style."
+              },
+              "endpoint": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Endpoint to POST to (for action buttons, relative to `/v1/admin/`).\nEndpoint to POST to (for action buttons, relative to `/v1/admin/`)."
+              },
+              "icon": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Material Icons code point (hex string)."
+              },
+              "label": {
+                "type": "string",
+                "description": "Button label."
+              },
+              "route": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Route to navigate to (for link buttons). Supports `{param}` substitution."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "button"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WidgetButton"
+                },
+                "description": "Buttons rendered in the card footer/header."
+              },
+              "children": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SduiWidget"
+                },
+                "description": "Card body widgets (`no_recursion` - see [`SduiWidget`])."
+              },
+              "subtitle": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Card subtitle."
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Card title."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "card"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "chart_type",
+              "data_endpoint"
+            ],
+            "properties": {
+              "chart_type": {
+                "$ref": "#/components/schemas/ChartType",
+                "description": "The chart kind."
+              },
+              "data_endpoint": {
+                "type": "string",
+                "description": "Endpoint that returns the chart series data."
+              },
+              "height": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "format": "double",
+                "description": "Height in logical pixels."
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Chart title."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "chart"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "widget_name"
+            ],
+            "properties": {
+              "data_endpoint": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The data endpoint the native widget calls."
+              },
+              "props": {
+                "description": "Props passed to the native widget (service-specific)."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "native"
+                ]
+              },
+              "widget_name": {
+                "type": "string",
+                "description": "The native widget name the dash recognizes.\nBuilt-in hosts: `posting_console`, `payment_simulator`, `workflow_visualizer`."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "children"
+            ],
+            "properties": {
+              "children": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SduiWidget"
+                },
+                "description": "Child widgets (`no_recursion` - see [`SduiWidget`])."
+              },
+              "spacing": {
+                "type": "number",
+                "format": "double",
+                "description": "Gap between children."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "row"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "children"
+            ],
+            "properties": {
+              "children": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SduiWidget"
+                },
+                "description": "Child widgets (`no_recursion` - see [`SduiWidget`])."
+              },
+              "spacing": {
+                "type": "number",
+                "format": "double",
+                "description": "Gap between children."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "column"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "size": {
+                "type": "number",
+                "format": "double",
+                "description": "Gap size in logical pixels."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "spacer"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "SignedOperation": {
+        "type": "object",
+        "description": "Signed operation input for block submission.",
+        "required": [
+          "command",
+          "signature"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "Canonical command bytes, hex encoded."
+          },
+          "receipt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional issuer receipt signature, hex encoded."
+          },
+          "signature": {
+            "type": "string",
+            "description": "ML-DSA-65 actor signature, hex encoded."
+          }
+        }
+      },
+      "SupplyView": {
+        "type": "object",
+        "description": "Supply and outstanding claim exposure for one asset.",
+        "required": [
+          "asset_id",
+          "supply",
+          "reserved",
+          "height"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Asset identifier."
+          },
+          "height": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Height used, or the current tip when omitted."
+          },
+          "reserved": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Gross unsettled redemption liability."
+          },
+          "supply": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Circulating supply at the requested height."
+          }
+        }
+      },
+      "TextAlign": {
+        "type": "string",
+        "description": "Text alignment.",
+        "enum": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "ValidatorInput": {
+        "type": "object",
+        "description": "Validator registration input.",
+        "required": [
+          "validator_id",
+          "public_key",
+          "weight"
+        ],
+        "properties": {
+          "public_key": {
+            "type": "string",
+            "description": "ML-DSA-65 verifying key, hex encoded."
+          },
+          "validator_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Validator identifier."
+          },
+          "weight": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Voting weight."
+          }
+        }
+      },
+      "ValidatorSetRequest": {
+        "type": "object",
+        "description": "Validator-set registration body.",
+        "required": [
+          "epoch",
+          "validators"
+        ],
+        "properties": {
+          "epoch": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch this set governs."
+          },
+          "validators": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidatorInput"
+            },
+            "description": "Members of the set."
+          }
+        }
+      },
+      "VoteRequest": {
+        "type": "object",
+        "description": "Validator vote submission body.",
+        "required": [
+          "chain",
+          "validator",
+          "height",
+          "round",
+          "epoch",
+          "precommit",
+          "block_id",
+          "signature"
+        ],
+        "properties": {
+          "block_id": {
+            "type": "string",
+            "description": "Block identity, hex encoded."
+          },
+          "chain": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Chain identifier."
+          },
+          "epoch": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch of the vote."
+          },
+          "height": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Height being voted on."
+          },
+          "precommit": {
+            "type": "boolean",
+            "description": "Whether this is a precommit."
+          },
+          "round": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Consensus round."
+          },
+          "signature": {
+            "type": "string",
+            "description": "Signature over the vote message, hex encoded."
+          },
+          "validator": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Validator identifier."
+          }
+        }
+      },
+      "WidgetButton": {
+        "type": "object",
+        "description": "A button (submit, cancel, row action, or link).",
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "button_type": {
+            "$ref": "#/components/schemas/ButtonType",
+            "description": "Visual/emphasis style."
+          },
+          "endpoint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Endpoint to POST to (for action buttons, relative to `/v1/admin/`).\nEndpoint to POST to (for action buttons, relative to `/v1/admin/`)."
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Material Icons code point (hex string)."
+          },
+          "label": {
+            "type": "string",
+            "description": "Button label."
+          },
+          "route": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Route to navigate to (for link buttons). Supports `{param}` substitution."
+          }
+        }
+      },
+      "WidgetCard": {
+        "type": "object",
+        "description": "A glass card panel with optional title and children.",
+        "properties": {
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WidgetButton"
+            },
+            "description": "Buttons rendered in the card footer/header."
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SduiWidget"
+            },
+            "description": "Card body widgets (`no_recursion` - see [`SduiWidget`])."
+          },
+          "subtitle": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Card subtitle."
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Card title."
+          }
+        }
+      },
+      "WidgetChart": {
+        "type": "object",
+        "description": "A simple chart backed by a data endpoint.",
+        "required": [
+          "chart_type",
+          "data_endpoint"
+        ],
+        "properties": {
+          "chart_type": {
+            "$ref": "#/components/schemas/ChartType",
+            "description": "The chart kind."
+          },
+          "data_endpoint": {
+            "type": "string",
+            "description": "Endpoint that returns the chart series data."
+          },
+          "height": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Height in logical pixels."
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Chart title."
+          }
+        }
+      },
+      "WidgetColumn": {
+        "type": "object",
+        "description": "A vertical layout column.",
+        "required": [
+          "children"
+        ],
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SduiWidget"
+            },
+            "description": "Child widgets (`no_recursion` - see [`SduiWidget`])."
+          },
+          "spacing": {
+            "type": "number",
+            "format": "double",
+            "description": "Gap between children."
+          }
+        }
+      },
+      "WidgetContainer": {
+        "type": "object",
+        "description": "A scrollable container with layout direction and padding.",
+        "required": [
+          "children"
+        ],
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SduiWidget"
+            },
+            "description": "Child widgets.\n\n`no_recursion` keeps the derive from forwarding the reference\ncollection back into [`SduiWidget`]'s manual `ToSchema::schemas` -\nrecursion terminates at the `$ref` (see the SduiWidget schema impl)."
+          },
+          "direction": {
+            "$ref": "#/components/schemas/ContainerDirection",
+            "description": "Layout direction of the children."
+          },
+          "padding": {
+            "type": "number",
+            "format": "double",
+            "description": "Outer padding."
+          },
+          "spacing": {
+            "type": "number",
+            "format": "double",
+            "description": "Gap between children."
+          }
+        }
+      },
+      "WidgetDataTable": {
+        "type": "object",
+        "description": "A data table with server-side rows, sorting, filtering, and pagination.",
+        "required": [
+          "columns",
+          "data_endpoint"
+        ],
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WidgetDataTableColumn"
+            },
+            "description": "Column definitions."
+          },
+          "data_endpoint": {
+            "type": "string",
+            "description": "The data endpoint to fetch rows (relative to the service's `/v1/admin/` prefix).\nE.g. `\"/accounts\"` → `GET /v1/admin/accounts`."
+          },
+          "empty_message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Message shown when there are no rows."
+          },
+          "filterable": {
+            "type": "boolean",
+            "description": "Whether column filtering is enabled."
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Rows per page (0 = renderer default).",
+            "minimum": 0
+          },
+          "row_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WidgetButton"
+            },
+            "description": "Per-row action buttons. Each button's route/endpoint supports `{row.id}` substitution."
+          },
+          "row_link": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional row click action - navigates to this route with `{row.id}` substitution."
+          },
+          "sortable": {
+            "type": "boolean",
+            "description": "Whether column sorting is enabled."
+          }
+        }
+      },
+      "WidgetDataTableColumn": {
+        "type": "object",
+        "description": "One column of a [`WidgetDataTable`].",
+        "required": [
+          "key",
+          "label"
+        ],
+        "properties": {
+          "format": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Formatter hint (e.g. `iban`, `currency`, `datetime`)."
+          },
+          "key": {
+            "type": "string",
+            "description": "Row-data key for this column."
+          },
+          "label": {
+            "type": "string",
+            "description": "Column header label."
+          },
+          "sortable": {
+            "type": "boolean",
+            "description": "Whether this column sorts."
+          },
+          "width": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Fixed width in logical pixels."
+          }
+        }
+      },
+      "WidgetForm": {
+        "type": "object",
+        "description": "A form with fields and a submit action.",
+        "required": [
+          "fields",
+          "submit_endpoint"
+        ],
+        "properties": {
+          "cancel_label": {
+            "type": "string",
+            "description": "Cancel button label."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WidgetFormField"
+            },
+            "description": "Form fields in render order."
+          },
+          "method": {
+            "$ref": "#/components/schemas/FormMethod",
+            "description": "HTTP method for submission."
+          },
+          "submit_endpoint": {
+            "type": "string",
+            "description": "The endpoint to POST the form data to (relative to `/v1/admin/`).\nE.g. `\"/accounts\"` → `POST /v1/admin/accounts`."
+          },
+          "submit_label": {
+            "type": "string",
+            "description": "Submit button label."
+          }
+        }
+      },
+      "WidgetFormField": {
+        "type": "object",
+        "description": "One input field of a [`WidgetForm`].",
+        "required": [
+          "key",
+          "label"
+        ],
+        "properties": {
+          "default_value": {
+            "description": "Initial value."
+          },
+          "field_type": {
+            "$ref": "#/components/schemas/FormFieldType",
+            "description": "Input widget type."
+          },
+          "help_text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Helper text shown below the field."
+          },
+          "key": {
+            "type": "string",
+            "description": "Field key in the submitted payload."
+          },
+          "label": {
+            "type": "string",
+            "description": "Display label."
+          },
+          "options": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FormFieldOption"
+            },
+            "description": "Choices for select-type fields."
+          },
+          "placeholder": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Hint shown inside the empty field."
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Whether submission fails without a value."
+          },
+          "validation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormFieldValidation",
+                "description": "Validation constraints."
+              }
+            ]
+          },
+          "visible_if": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FieldCondition",
+                "description": "Conditional visibility: only show this field when another field\nmatches a value. Example: `{\"field\": \"auth_mode\", \"equals\": \"staff\"}`"
+              }
+            ]
+          },
+          "width": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Width in logical pixels."
+          }
+        }
+      },
+      "WidgetNative": {
+        "type": "object",
+        "description": "A native widget host - the dash renders a built-in Flutter widget.",
+        "required": [
+          "widget_name"
+        ],
+        "properties": {
+          "data_endpoint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The data endpoint the native widget calls."
+          },
+          "props": {
+            "description": "Props passed to the native widget (service-specific)."
+          },
+          "widget_name": {
+            "type": "string",
+            "description": "The native widget name the dash recognizes.\nBuilt-in hosts: `posting_console`, `payment_simulator`, `workflow_visualizer`."
+          }
+        }
+      },
+      "WidgetRow": {
+        "type": "object",
+        "description": "A horizontal layout row.",
+        "required": [
+          "children"
+        ],
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SduiWidget"
+            },
+            "description": "Child widgets (`no_recursion` - see [`SduiWidget`])."
+          },
+          "spacing": {
+            "type": "number",
+            "format": "double",
+            "description": "Gap between children."
+          }
+        }
+      },
+      "WidgetSpacer": {
+        "type": "object",
+        "description": "An empty gap.",
+        "properties": {
+          "size": {
+            "type": "number",
+            "format": "double",
+            "description": "Gap size in logical pixels."
+          }
+        }
+      },
+      "WidgetText": {
+        "type": "object",
+        "description": "A text label with optional styling.",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "align": {
+            "$ref": "#/components/schemas/TextAlign",
+            "description": "Text alignment."
+          },
+          "max_lines": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Maximum lines before ellipsis.",
+            "minimum": 0
+          },
+          "text": {
+            "type": "string",
+            "description": "The text content."
+          },
+          "text_type": {
+            "$ref": "#/components/schemas/WidgetTextType",
+            "description": "Style variant."
+          }
+        }
+      },
+      "WidgetTextType": {
+        "type": "string",
+        "description": "Text style variant.",
+        "enum": [
+          "body",
+          "heading",
+          "subheading",
+          "caption",
+          "label",
+          "title"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "node",
+      "description": "Chain8:Node - settlement chain"
+    },
+    {
+      "name": "meta",
+      "description": "Liveness"
+    },
+    {
+      "name": "admin-ui",
+      "description": "SDUI admin UI"
+    }
+  ]
+}

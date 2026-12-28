@@ -1,0 +1,34 @@
+{
+  "node": {
+    "specPath": "openapi/node-spec.json",
+    "outputDir": "docs/api/node",
+    "sidebarOptions": {
+      "groupPathsBy": "tag",
+      "categoryLinkSource": "info"
+    }
+  },
+  "issuer": {
+    "specPath": "openapi/issuer-spec.json",
+    "outputDir": "docs/api/issuer",
+    "sidebarOptions": {
+      "groupPathsBy": "tag",
+      "categoryLinkSource": "info"
+    }
+  },
+  "reserve": {
+    "specPath": "openapi/reserve-spec.json",
+    "outputDir": "docs/api/reserve",
+    "sidebarOptions": {
+      "groupPathsBy": "tag",
+      "categoryLinkSource": "info"
+    }
+  },
+  "regulatory": {
+    "specPath": "openapi/regulatory-spec.json",
+    "outputDir": "docs/api/regulatory",
+    "sidebarOptions": {
+      "groupPathsBy": "tag",
+      "categoryLinkSource": "info"
+    }
+  }
+}
