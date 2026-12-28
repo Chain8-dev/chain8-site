@@ -5,7 +5,7 @@ description: How Chain8, the chain8.dev website, and the inherited Sentin8 platf
 
 # Privacy Policy
 
-Chain8 is the stablecoin settlement chain of the Sentin8 platform. This policy
+Chain8 is the multi-asset settlement chain of the Sentin8 platform. This policy
 explains what personal data Chain8, the chain8.dev website, and the underlying
 Sentin8 platform process, why, and the guarantees that protect it.
 

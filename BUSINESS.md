@@ -6,7 +6,7 @@
 
 ## 1. Business Purpose
 
-Chain8:Site is the **public face of the stablecoin settlement chain**
+Chain8:Site is the **public face of the multi-asset settlement chain**
 (chain8.dev). It delivers:
 
 - **The buyer's evaluation surface** - what a settlement chain is in this

@@ -2,7 +2,7 @@
 sidebar_position: 1
 ---
 
-# Chain8 - the stablecoin settlement chain
+# Chain8 - the multi-asset settlement chain
 
 Chain8 is a permissioned, account-based, deterministic **settlement chain for
 registered stablecoins**. Every stablecoin is an asset row: reference currency,
