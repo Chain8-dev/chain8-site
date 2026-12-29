@@ -134,5 +134,13 @@
       "label": "Fiat postings, payouts and the business date come from Bank8",
       "url": "https://bank8.dev/docs/products/ledger/"
     }
-  ]
+  ],
+  "ogCard": {
+    "motif": "chain",
+    "descriptor": [
+      "A permissioned, deterministic settlement",
+      "chain for registered stablecoins."
+    ],
+    "footer": "Settlement chain  ·  Multi-asset  ·  Finality"
+  }
 }
