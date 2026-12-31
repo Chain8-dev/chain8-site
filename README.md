@@ -2,7 +2,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Website](https://img.shields.io/badge/website-chain8.dev-1a73e8.svg)](https://chain8.dev/)
 
-> The Chain8 public website at [chain8.dev](https://chain8.dev): the stablecoin
+> The Chain8 public website at [chain8.dev](https://chain8.dev): the multi-asset
 > settlement chain, its four services, the operator console, and the shared
 > client contract - with the chain's own invariants and the inherited security
 > posture front and center. Built on `@sentin8/site-engine` (Docusaurus v3).
@@ -20,7 +20,7 @@ the repositories stay the source of truth.
 ## 2. Motivation
 
 A settlement chain's guarantees are the product: one supply authority, a
-per-asset par test, deterministic finality, and post-quantum keys held only at
+per-asset backing test, deterministic finality, and post-quantum keys held only at
 the signing boundary. This site is that layer, harvested so the published story
 never drifts from the code that implements it.
 

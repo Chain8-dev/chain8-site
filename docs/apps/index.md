@@ -10,7 +10,7 @@ decision stays with the owning service.
 
 | App | Who it serves |
 |---|---|
-| [Admin](/docs/apps/admin) | staff - accounts, supply and day closes, issuance and redemption, the reserve par test, the regulatory surfaces (SDUI) |
+| [Admin](/docs/apps/admin) | staff - accounts, supply and day closes, issuance and redemption, the reserve backing test, the regulatory surfaces (SDUI) |
 
 ## Admin - the operator console
 

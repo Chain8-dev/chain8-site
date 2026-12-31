@@ -83,7 +83,7 @@ sequenceDiagram
     end
 ```
 
-The inclusive date range determines the exact number of distinct close keys. Every key must lie in range. Heights increase from a positive first height. Each close requires nonzero root, evidence and par. A breach is a day with reserve below checked supply times par. Movement ID, residency and units must be positive. Only event-time residency matching the jurisdiction contributes to totals.
+The inclusive date range determines the exact number of distinct close keys. Every key must lie in range. Heights increase from a positive first height. Each close requires nonzero root, evidence and par, and a declared backing basis (`par`, `nav` or `quantity`). A breach is a day with reserve below checked supply times the pinned per-unit value on the asset's backing basis. Movement ID, residency and units must be positive. Only event-time residency matching the jurisdiction contributes to totals.
 
 ### Calendar decisions
 
@@ -119,7 +119,7 @@ erDiagram
     FILING ||--|{ CLOSE : retains
     FILING ||--o{ PUBLIC_COPY : projects
     MOVEMENT { int id date day int residency int units boolean redemption }
-    CLOSE { int height string root int evidence int supply int par int reserve }
+    CLOSE { int height string root int evidence int supply int par string basis int reserve }
 ```
 
 ```mermaid
@@ -168,7 +168,7 @@ exposes these routes through the shell:
 | Route | Gate and behavior |
 |---|---|
 | `GET /v1/health` | None. Returns `status`, `service`, `version` and `build` |
-| `POST /v1/filings/{period}/generate` | `chain8:regulatory:filings:write`. Upserts a filing run per asset, jurisdiction and period; returns the run identity, state and totals |
+| `POST /v1/filings/{period}/generate` | `chain8:regulatory:filings:write`. Upserts a filing run per asset, jurisdiction and period; returns the run identity, state and totals. A malformed `period_start` or `period_end` is a 400 naming the field, never a database 500 |
 | `POST /v1/filings/{id}/submit` | `chain8:regulatory:filings:write`. Marks a generated run as submitted with its artifact reference; an already submitted run returns 409 |
 | `GET/POST /v1/incidents` | `chain8:regulatory:filings:read` / `chain8:regulatory:incidents:write`. Lists incidents or records one with occurrence, description and impact |
 | `GET/POST /v1/changes` | `chain8:regulatory:filings:read` / `chain8:regulatory:changes:write`. Lists change notices or records one; the due day is computed from effective day and category (sixty days for data or location changes, seven otherwise) |
@@ -183,7 +183,7 @@ The enrolled service also serves the operator surface (SDUI,
 
 | Route | Gate and behavior |
 |---|---|
-| `GET /v1/admin/ui/{page}` | Any regulatory read scope. SDUI page definition for `overview`, `filings`, `filings/new`, `incidents`, `incidents/new`, `changes`, `changes/new`, `complaints`, `complaints/new`, `policies`, `policies/new`, `records`, `records/new`, `registry` or `settings`; an unknown page returns 404 |
+| `GET /v1/admin/ui/{*page}` | Any regulatory read scope. SDUI page definition for `overview`, `filings`, `filings/new`, `incidents`, `incidents/new`, `changes`, `changes/new`, `complaints`, `complaints/new`, `policies`, `policies/new`, `records`, `records/new`, `registry` or `settings`; an unknown page returns 404. The route is a wildcard so nested two-segment page routes resolve |
 | `GET /v1/admin/overview` | Any regulatory read scope. Posture counters: filing runs (total, submitted), open incidents, planned changes, open complaints and retention records |
 | `GET /v1/admin/filings`, `GET /v1/admin/incidents`, `GET /v1/admin/changes`, `GET /v1/admin/complaints`, `GET /v1/admin/policies`, `GET /v1/admin/records` | The matching read scope. Row lists for each register |
 | `GET /v1/admin/settings` | Any regulatory read scope. Read-only posture: environment, retention horizon and registry rule |

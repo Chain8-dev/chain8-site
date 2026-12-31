@@ -208,8 +208,9 @@ FORCE RLS on `env_id`:
 
 | Table | Columns and constraints |
 |---|---|
-| `node.assets` | `asset_id` PK, `env_id`, `code`, `currency`, `par > 0`, `fee_cap_bps` below 10000, issuer and reserve authorities (key references resolved by Sentin8:Keys), `status` (`draft`/`active`/`suspended`/`retired`), `rule_version`; unique per env and asset or code. Provisioned through the operator surface - the deployment asset profile or the register form - never seeded in code |
-| `node.accounts` | `account_id` PK, `env_id`, `entity_id`, residency, evidence, `status` (`pending`/`active`/`frozen`/`denied`/`closed`), reason; unique per env and account or entity |
+| `node.assets` | Primary key `(env_id, asset_id)` - asset ids are tenant-scoped like every other Chain8 row, so a second environment can register the same id; `asset_type` (the type rule: backing basis, redemption basis, mint evidence, income class - [asset types](https://github.com/Chain8-dev/chain8/blob/main/design/asset-types.md); `stablecoin` is the current type), the resolved `backing_basis` (`par`/`nav`/`quantity`), `redemption_basis` (`par`/`nav`/`in_kind`/`none`), `mint_evidence` (`fiat_posting`/`subscription`/`custody_attestation`/`in_kind_deposit`), `income_allowed` and `decimals` (0..18), `code`, `currency` (uppercase reference code), `par > 0` (the per-unit value on the type's backing basis), `fee_cap_bps` below 10000, issuer and reserve authorities (key references resolved by Sentin8:Keys), `status` (`draft`/`active`/`suspended`/`retired`), `rule_version`; unique per env and asset or code. Provisioned through the operator surface - the deployment asset profile or the register form - never seeded in code |
+| `node.asset_types` | Primary key `(env_id, asset_type)` - the asset-type rule-profile rows: backing basis, redemption basis, mint evidence, income class and denomination. A new asset type is a row here, not a code path; the deployment profile seeds the six classified types. An asset row's rule must match its type's row |
+| `node.accounts` | Primary key `(env_id, account_id)` - account ids are tenant-scoped; `entity_id`, residency, evidence, `status` (`pending`/`active`/`frozen`/`denied`/`closed`), reason; unique per env and account or entity |
 | `node.balances` | Primary key `(env_id, asset_id, account_id)`, `units >= 0`, `updated_height` |
 | `node.blocks` | Primary key `(env_id, height)`, parent and block identity (32 bytes), `state_root` (32 bytes), epoch, round, certificate JSONB, commit time; unique per env and block identity |
 | `node.operations` | `env_id`, `operation_id`, `idempotency_key`, payload digest, kind, asset, actor, sequence, outcome (`pending`/`committed`/`rejected`), block height and error code; unique per env and idempotency key, and per env, kind, actor and sequence |
@@ -286,10 +287,10 @@ The enrolled service also serves the operator surface (SDUI,
 
 | Route | Gate and behavior |
 |---|---|
-| `GET /v1/admin/ui/{page}` | Any node read scope. Returns the SDUI page definition for `overview`, `assets`, `assets/new`, `accounts`, `blocks`, `operations`, `operations/new`, `validators`, `votes` or `day-closes`; an unknown page returns 404 |
+| `GET /v1/admin/ui/{*page}` | Any node read scope. Returns the SDUI page definition for `overview`, `assets`, `assets/new`, `accounts`, `blocks`, `operations`, `operations/new`, `validators`, `votes` or `day-closes`; an unknown page returns 404. The route is a wildcard so nested two-segment page routes resolve |
 | `GET /v1/admin/overview` | `chain8:node:supply:read`. Settlement posture counters: committed blocks, snapshots, operations (total, pending, rejected) and active validators |
 | `GET /v1/admin/assets` | `chain8:node:blocks:read`. Asset registry rows from `node.assets` |
-| `POST /v1/admin/assets` | `chain8:node:blocks:write`. Registers one asset row from the form: code, reference currency, par, fee cap, issuer and reserve authority references and rule version. A repeated asset id returns 409; a new asset starts in `draft` |
+| `POST /v1/admin/assets` | `chain8:node:blocks:write`. Registers one asset row from the form: the asset type and its resolved rule (backing basis, redemption basis, mint evidence, income class, decimals), code, reference currency, per-unit value, fee cap, issuer and reserve authority references and rule version. A repeated asset id returns 409; a new asset starts in `draft` |
 | `POST /v1/admin/assets/seed` | `chain8:node:blocks:write`. Applies the deployment asset profile idempotently; an asset already registered is left as the operator left it |
 | `POST /v1/admin/assets/{id}/activate`, `/suspend`, `/retire` | `chain8:node:blocks:write`. Status transitions only: draft and suspended activate, active suspends, and any non-retired asset retires. Retirement is final; an impossible transition returns 409 |
 | `GET /v1/admin/accounts` | `chain8:node:accounts:read`. Admitted account rows from `node.accounts` |
@@ -427,9 +428,12 @@ intake row records actor, key, payload digest, operation identity and result.
 A conflicting payload under the same key returns 409.
 
 At protocol level, a funding posting is consumed once across assets and a
-settled posting used to reconcile a claim is consumed once. A burned claim
-creates a gross obligation; only a matching reserve-confirmed reconciliation
-can release it. The outbox row id is the Bus produce key.
+settled posting used to reconcile a claim is consumed once. The evidence kind a
+mint must carry is the asset's declared `mint_evidence`; the reference is consumed
+once, and the funding set is keyed by the evidence reference rather than by a
+fixed bank ledger. A burned claim creates a gross obligation; only a matching
+reserve-confirmed reconciliation can release it. The outbox row id is the Bus
+produce key.
 
 ### The key boundary
 
@@ -601,8 +605,13 @@ created by the node library; the enrolled service uses the shared capped pool.
 
 ## 8. Invariants, Insecure-Defaults Rejected, Unsafe Rationale
 
-Only mint and redeem change supply. Required backing includes post-mint par
-plus all reserved claims, and no asset surplus offsets another asset's deficit.
+Only mint and redeem change supply. A mint carries the settled evidence its
+asset's rule profile requires (a fiat posting for a stablecoin, a subscription
+or custody attestation for another type) and that evidence reference is
+consumed once across assets; a redeem gross is the per-unit value on the declared
+redemption basis and a rule with `redemption = none` refuses a redeem. Required
+backing includes post-mint supply times that per-unit value plus all reserved
+claims, and no asset surplus offsets another asset's deficit.
 Fee limits round down to whole units. Duplicate validator keys cannot add
 voting power. Exactly two thirds cannot finalize. A closed account has no
 balance and no open claim. A day close is the last operation for its asset in

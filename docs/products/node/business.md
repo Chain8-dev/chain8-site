@@ -18,8 +18,10 @@ SPDX-License-Identifier: Apache-2.0
 
 ## 1. Business Purpose
 
-Chain8:Node is the chain of record for registered stablecoin settlement. It
-delivers:
+Chain8:Node is the chain of record for registered-asset settlement. Each
+asset carries the rule profile of its type - backing basis, redemption basis,
+mint evidence, income class and denomination - and the stablecoin is one type.
+It delivers:
 
 - **Deterministic settlement** - the same ordered signed instructions produce
   the same state root on every validator.
@@ -27,8 +29,10 @@ delivers:
   redemption; a transfer preserves supply; an invalid block changes nothing.
 - **Controlled participation** - only admitted accounts bound to a legal entity
   and residency hold or receive value; frozen or denied accounts are blocked.
-- **Backed issuance** - a mint consumes one funding posting and fits within
-  current per-asset backing for circulating plus reserved claims.
+- **Backed issuance** - a mint carries the settled evidence the asset's rule
+  profile requires (a fiat posting for a stablecoin, a subscription or custody
+  attestation for another type) and fits within current per-asset backing for
+  circulating plus reserved claims on the asset's backing basis.
 - **Redemption liability** - a burn creates a gross claim that remains backed
   until a matching reconciliation proof.
 - **Pinned day close** - exposure is recorded at a block height and the
@@ -45,8 +49,8 @@ delivers:
 | 3 | Account closure | Close only with no balance and no open claim across assets |
 | 4 | Asset suspension | Suspend an asset without losing historical records |
 | 5 | Transfer | Move an asset between admitted, non-frozen accounts |
-| 6 | Mint | Authority-signed issuance against reserve evidence and a unique funding posting |
-| 7 | Redeem | Holder-signed burn at par, no minimum, with an issuer receipt and fee within the cap |
+| 6 | Mint | Authority-signed issuance against the evidence the asset's rule requires and a unique evidence reference |
+| 7 | Redeem | Holder-signed burn at the asset's redemption basis, no minimum, with an issuer receipt and fee within the cap |
 | 8 | Claim reconciliation | Release a claim reservation only on a matching unused confirmation |
 | 9 | Day close | Pin supply and claims and expire the prior backing permission |
 | 10 | Valuation | Accept a matching valuation for the closed day with fresh evidence |
@@ -73,7 +77,7 @@ delivers:
 | Deny a holder | Record an issuer decision against an unadmitted holder; nothing changes supply |
 | Freeze or unfreeze | Block both transfer legs for a frozen account; keep balances and history |
 | Close an account | Require zero balance and no unsettled claim for the holder across all assets |
-| Issue units | Require an issuer signature, unused funding reference, fresh valuation and capacity for post-mint par plus reserved claims |
+| Issue units | Require an issuer signature, an unused evidence reference, fresh evidence and capacity for post-mint supply times the per-unit value on the backing basis plus reserved claims |
 | Transfer | Require holder authorization, an admitted recipient and sufficient units; supply is unchanged |
 | Redeem | Require holder authorization and issuer receipt; reduce supply and reserve the gross claim |
 | Reconcile a claim | Release only the reserved claim tied to one matching confirmation; never reuse evidence |
@@ -88,7 +92,7 @@ delivers:
 | Event | Fires when |
 |---|---|
 | `chain8:node:block:committed` | A block has a valid quorum certificate and state root |
-| `chain8:node:asset:registered` | A stablecoin asset enters the registry |
+| `chain8:node:asset:registered` | An asset enters the registry with its type rule |
 | `chain8:node:transfer:committed` | An asset transfer is finalized |
 | `chain8:node:mint:committed` | An issuance is finalized |
 | `chain8:node:redemption:burned` | A redemption burn is finalized and a gross claim exists |
@@ -109,9 +113,10 @@ certified block is final.
    nothing else creates or destroys units.
 2. A transfer preserves supply. An unpaid redemption cannot finance new
    issuance.
-3. A funding reference cannot be reused across assets, and a reconciliation
+3. An evidence reference cannot be reused across assets, and a reconciliation
    posting is consumed once.
-4. Required backing equals post-mint circulating par plus all reserved claims.
+4. Required backing equals post-mint supply times the per-unit value on the
+   asset's backing basis plus all reserved claims.
 5. An invalid instruction rejects the entire candidate without consuming
    evidence; an invalid block changes no height and no root.
 6. A fee above the asset cap is invalid; fees round down to whole units and

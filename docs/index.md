@@ -5,9 +5,12 @@ sidebar_position: 1
 # Chain8 - the multi-asset settlement chain
 
 Chain8 is a permissioned, account-based, deterministic **settlement chain for
-registered stablecoins**. Every stablecoin is an asset row: reference currency,
-par value, fee cap, issuer authority, reserve eligibility and jurisdiction are
-configuration, not code. Activation requires evidence of issuer registration
+registered assets**. An asset's **type** selects the rule profile the chain
+reads from data - backing basis, redemption basis, mint evidence, income class
+and denomination - and the stablecoin type (par backing, at-par redemption, a
+fiat posting) is the default. Every asset is an asset row: reference currency,
+per-unit value, fee cap, issuer authority, reserve eligibility and jurisdiction
+are configuration, not code. Activation requires evidence of issuer registration
 and approval of the applicable rules; a registry row is not regulatory
 approval.
 
@@ -34,7 +37,7 @@ graph TD
     subgraph chain8["Chain8 vertical"]
         NODE["Chain8:Node<br/>(chain of record)"]
         ISS["Chain8:Issuer<br/>(funding, mint, redemption)"]
-        RES["Chain8:Reserve<br/>(pinned par test)"]
+        RES["Chain8:Reserve<br/>(pinned backing test)"]
         REGU["Chain8:Regulatory<br/>(filing, notices, records)"]
         DB[("chain8 database<br/>one schema per service")]
     end
@@ -60,8 +63,8 @@ graph TD
 | Product | Role |
 |---|---|
 | [Chain8:Node](/docs/products/node) | the settlement chain - ordered blocks, deterministic state roots, account balances, issuance, redemption, validator finality |
-| [Chain8:Issuer](/docs/products/issuer) | the issuer control surface - funding review, account controls, mint authorization, par redemption, payout reconciliation |
-| [Chain8:Reserve](/docs/products/reserve) | the reserve ledger - custodian positions per asset, pinned closes, valuations, the daily per-asset par test |
+| [Chain8:Issuer](/docs/products/issuer) | the issuer control surface - funding review, account controls, mint authorization, redemption at the asset's basis, payout reconciliation |
+| [Chain8:Reserve](/docs/products/reserve) | the reserve ledger - custodian positions per asset, pinned closes, valuations, the daily per-asset backing test |
 | [Chain8:Regulatory](/docs/products/regulatory) | the regulatory surfaces - periodic reports, incident and change notices, policies, complaints, the retention record |
 | [Chain8:Admin](/docs/apps/admin) | the operator console - a staff-only SDUI rendering host over every service's pages |
 | [chain8 SDK](/docs/sdk) | the shared client contract - signed operations and events, journals, vote-intent recovery |
@@ -73,14 +76,16 @@ graph TD
 - **Issuance** - an issuer authority mints units with unused funding evidence
   and sufficient eligible backing.
 - **Redemption** - a holder burns units; an issuer receipt creates a gross
-  claim that remains reserved until a reconciliation proof, at par, with a fee
-  within the asset's cap.
+  claim that remains reserved until a reconciliation proof, at the asset's
+  redemption basis, with a fee within the asset's cap.
 - **Account controls** - admit, deny, freeze, unfreeze and close accounts bound
   to legal entities and residency.
 - **Asset registry** - a new stablecoin is an asset row plus its reserve and
-  regulatory configuration, not a release.
-- **Reserve coverage** - a daily per-asset par test at the day-close block
-  height; no asset's surplus offsets another's shortfall.
+  regulatory configuration, not a release; a new asset type is a rule-profile
+  row, never a code branch.
+- **Reserve coverage** - a daily per-asset backing test at the day-close block
+  height; the requirement is supply times the per-unit value the asset's type
+  declares, and no asset's surplus offsets another's shortfall.
 - **Regulatory records** - periodic reports, notices and retention driven by a
   per-jurisdiction rule profile.
 

@@ -1020,9 +1020,13 @@
             "format": "int64",
             "description": "Asset identifier."
           },
+          "basis": {
+            "type": "string",
+            "description": "Backing basis: `par`, `nav` or `quantity`. Defaults to `par`."
+          },
           "currency": {
             "type": "string",
-            "description": "Three-letter currency."
+            "description": "Reference currency code, uppercase letters."
           },
           "cutoff": {
             "type": "integer",
@@ -1042,7 +1046,7 @@
           "par": {
             "type": "integer",
             "format": "int64",
-            "description": "Par value."
+            "description": "Per-unit value on the asset's backing basis."
           },
           "reserved": {
             "type": "integer",

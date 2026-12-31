@@ -18,11 +18,12 @@ SPDX-License-Identifier: Apache-2.0
 
 ## 1. Business Purpose
 
-Chain8:Reserve gives every registered stablecoin a separate daily reserve
+Chain8:Reserve gives every registered asset a separate daily reserve
 assessment. It delivers:
 
-- **Daily par coverage** - compare eligible unencumbered reserve value with
-  the par value of that asset's outstanding supply at the day-close height.
+- **Daily backing coverage** - compare eligible unencumbered reserve value with
+  supply times the pinned per-unit value on the asset's backing basis at the
+  day-close height.
 - **Issuance capacity** - show how much capacity remains after unpaid
   redemption claims are reserved.
 - **Per-asset isolation** - identify a shortfall for one asset without
@@ -36,10 +37,10 @@ assessment. It delivers:
 
 | # | Capability | What the business gets |
 |---|---|---|
-| 1 | Pinned close | Supply, par, claims, cutoff, currency and custody account fixed for one asset and day |
+| 1 | Pinned close | Supply, the per-unit value on the backing basis, claims, cutoff, currency and custody account fixed for one asset and day |
 | 2 | Eligible valuation | Only unencumbered positions in the asset's approved class set count |
 | 3 | Coverage verdict | Incomplete, breached with shortfall, or covered with headroom |
-| 4 | Headroom | Surplus over circulating par less gross unpaid claims |
+| 4 | Headroom | Surplus over the required backing less gross unpaid claims |
 | 5 | Corrections | Append-only revision history with fresh evidence and newer version |
 | 6 | Idempotent redelivery | Same latest evidence returns the prior verdict without a duplicate |
 | 7 | Evidence rejection | Wrong scope, wrong cutoff, stale version or reused evidence is refused |
@@ -51,7 +52,7 @@ assessment. It delivers:
 | Out of scope | Owner |
 |---|---|
 | Custody accuracy, segregation and market pricing | Qualified custodian |
-| Supply, claims, par and finality | Chain8:Node |
+| Supply, claims, the pinned per-unit value and finality | Chain8:Node |
 | Asset eligibility configuration | Issuer asset registry |
 | Filing and public disclosure | Chain8:Regulatory |
 | Daily schedule and trigger | Sentin8:Cron |
@@ -62,21 +63,21 @@ assessment. It delivers:
 | Capability | Business rule |
 |---|---|
 | Count a position | Only unencumbered value in the asset's eligible class set counts |
-| Determine a breach | Shortfall equals circulating par minus eligible value when below par |
-| Determine headroom | Headroom equals excess over circulating par minus reserved claims, floored at zero |
+| Determine a breach | Shortfall equals the required backing (supply times the pinned per-unit value on the asset's basis) minus eligible value when below it |
+| Determine headroom | Headroom equals excess over the required backing minus reserved claims, floored at zero |
 | Treat missing evidence | Missing valuation is incomplete, never zero reserve and never covered |
 | Accept a correction | Require the same pin and scope, a newer version and a distinct evidence identity |
 | Reject a stale valuation | A lower or equal version is refused; a reused evidence identity with different values conflicts |
 | Keep the original close | A correction never moves the cutoff, height, root or currency |
 | Keep assets separate | A surplus for one asset cannot offset another asset's shortfall |
-| Distinguish coverage and capacity | Circulating par can be covered while headroom is zero because unpaid claims remain reserved |
+| Distinguish coverage and capacity | The required backing can be covered while headroom is zero because unpaid claims remain reserved |
 
 ## 4. Business Events (Outbound)
 
 | Event | Fires when |
 |---|---|
 | `chain8:reserve:par:checked` | A close is covered and the assessment completes |
-| `chain8:reserve:par:breached` | Eligible value is below circulating par |
+| `chain8:reserve:par:breached` | Eligible value is below the required backing on the asset's declared basis |
 | `chain8:reserve:close:incomplete` | Supply or valuation evidence is missing or rejected |
 
 **Inbound (consumed):**
@@ -102,8 +103,9 @@ evidence.
 2. Missing evidence is not a passing assessment and never a zero reserve.
 3. A correction cannot move the original pin or erase an earlier result.
 4. Only eligible, unencumbered positions count.
-5. The circulating liability is par multiplied by supply at the day-close
-   height; no other instant may be substituted.
+5. The circulating liability is supply multiplied by the pinned per-unit value
+   on the asset's backing basis at the day-close height; no other instant may be
+   substituted.
 6. Headroom includes gross unpaid redemption claims; a burn cannot create new
    issuance capacity before reconciliation.
 7. A breach or incomplete close blocks that asset's next mint until corrected.
@@ -130,7 +132,7 @@ evidence.
 | Asset isolation | Zero cross-asset offsets accepted |
 | Duplicate handling | Identical redelivery creates no duplicate revision; conflicting evidence is refused |
 | Corrections | Every correction preserves the original pin and earlier history |
-| Breach detection | Every day with eligible value below par is classified breached |
+| Breach detection | Every day with eligible value below the required backing on the asset's declared basis is classified breached |
 | Issuance safety | Mint remains blocked for an incomplete or breached close |
 
 Daily completeness is measured against expected closes outside the evaluator.
@@ -140,7 +142,7 @@ The service does not claim a performance figure before measurement.
 
 | Dependency | What the business relies on |
 |---|---|
-| Chain8:Node | Finalized supply, par and reserved claims at the day-close height |
+| Chain8:Node | Finalized supply, the pinned per-unit value on the backing basis and reserved claims at the day-close height |
 | Qualified custodian | Position values, class, encumbrance and as-of instant |
 | Chain8:Issuer | Approved reserve-class set (registered in `reserve.classes` through the operator surface) and custody account assignment |
 | Sentin8:Cron | Daily close trigger and idempotent replay |
@@ -155,10 +157,10 @@ reference.
 
 ## 9. Acceptance Criteria
 
-1. With circulating par of 100, eligible value of 105 and unpaid claims of 8,
+1. With a required backing of 100, eligible value of 105 and unpaid claims of 8,
    report covered with zero headroom.
-2. With eligible value of 97 against the same par, report a shortfall of 3
-   regardless of another asset's surplus.
+2. With eligible value of 97 against the same required backing, report a
+   shortfall of 3 regardless of another asset's surplus.
 3. Reject a late statement for another cutoff without changing history.
 4. An absent valuation reports incomplete, not covered.
 5. Encumbered and ineligible positions do not reduce a shortfall.
@@ -171,7 +173,7 @@ reference.
 ## 10. Open Business Questions
 
 Who certifies inventory completeness on holidays, and who resolves a claim
-coverage gap when circulating par is covered? Which custodian interface
+coverage gap when the required backing is covered? Which custodian interface
 supplies authenticated positions and attestations, and how is one custody
 account's exclusive allocation attested across independently evaluated assets?
 What staleness bound beyond the explicit cutoff must a valuation enforce?

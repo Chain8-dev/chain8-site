@@ -27,10 +27,11 @@ opt out of these properties.
 
 ### One supply authority
 
-Supply changes only by an authority-signed `mint` (carrying a reserve
-attestation reference and a fiat posting reference for that asset) or a
-holder-signed `redeem` (fee within the asset's cap, creating a redemption
-claim). There is no other supply-changing operation.
+Supply changes only by an authority-signed `mint` (carrying the settled
+evidence the asset's rule requires: a reserve attestation reference and a fiat
+posting reference for a stablecoin, a subscription or custody attestation for
+another asset type) or a holder-signed `redeem` (fee within the asset's cap,
+creating a redemption claim). There is no other supply-changing operation.
 
 ### No private key in any table, config, log, or artifact
 
@@ -43,9 +44,10 @@ boundary and is never returned.
 
 The daily reserve test reads supply at the day-close block height and the
 reserve market value at the same instant, per asset. The reserve must equal or
-exceed the par value of that asset's outstanding supply, and no asset's surplus
-offsets another's shortfall. Missing evidence is incomplete, never covered and
-never zero reserve.
+exceed the outstanding supply on the asset's backing basis (par for a
+stablecoin, net asset value or spot value for another type), and no asset's
+surplus offsets another's shortfall. Missing evidence is incomplete, never
+covered and never zero reserve.
 
 ### Deterministic finality
 
@@ -63,7 +65,9 @@ transfer legs are invalid at execution.
 
 No yield or interest tied to holding any asset exists in any protocol
 operation or product configuration. Transaction-tied rewards are not holder
-rewards.
+rewards. An issuer's declared distribution is permitted only for an asset type
+whose rule profile declares the income class, and only on that declared
+schedule.
 
 ### Records retained
 
@@ -79,5 +83,6 @@ The chain is a permissioned state machine with its own BFT finality.
 ### Asset-generic mechanism
 
 Every operation names an `asset_id` and validation reads the asset registry
-row. A new stablecoin is an asset registry row plus its reserve and regulatory
-configuration, not a release.
+row and its rule profile. A new stablecoin is an asset registry row plus its
+reserve and regulatory configuration, not a release; a new asset type is a
+rule-profile row and the mechanism branches on the type's declared basis.

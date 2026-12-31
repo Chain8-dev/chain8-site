@@ -1190,7 +1190,7 @@
           },
           "currency": {
             "type": "string",
-            "description": "Three-letter reference currency of the asset."
+            "description": "Reference currency code of the asset."
           },
           "due_day": {
             "type": "string",
@@ -1210,6 +1210,10 @@
             "type": "integer",
             "format": "int64",
             "description": "Gross units burned."
+          },
+          "payout_basis": {
+            "type": "string",
+            "description": "Redemption basis: `par`, `nav`, `in_kind` or `none`."
           },
           "payout_ref": {
             "type": "integer",
@@ -1248,6 +1252,7 @@
           "minor",
           "fee",
           "currency",
+          "payout_basis",
           "due_day",
           "phase"
         ],
@@ -1264,7 +1269,7 @@
           },
           "currency": {
             "type": "string",
-            "description": "Three-letter reference currency."
+            "description": "Reference currency code."
           },
           "due_day": {
             "type": "string",
@@ -1284,6 +1289,10 @@
             "type": "integer",
             "format": "int64",
             "description": "Gross units."
+          },
+          "payout_basis": {
+            "type": "string",
+            "description": "The redemption basis the gross is denominated in."
           },
           "phase": {
             "type": "string",
@@ -1728,7 +1737,7 @@
           },
           "currency": {
             "type": "string",
-            "description": "Three-letter reference currency."
+            "description": "Reference currency code."
           },
           "due_day": {
             "type": "string",

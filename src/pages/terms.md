@@ -26,8 +26,8 @@ you run within.
 ## Settlement is not advice
 
 Chain8 records settled balances, reserve coverage and regulatory records for
-registered stablecoins. Nothing on this site is legal, financial or compliance
-advice. A registry row is not regulatory approval; activation of a stablecoin
+registered assets. Nothing on this site is legal, financial or compliance
+advice. A registry row is not regulatory approval; activation of an asset
 requires the issuer's own registration evidence and approval of the applicable
 rules in its jurisdiction.
 
@@ -35,9 +35,9 @@ rules in its jurisdiction.
 
 Chain8 is a settlement rail operated with a validator set. The asset issuer is
 the regulated entity and owes redemption; the chain records what the protocol
-validated. Redemption at par, reserve obligations, and any jurisdiction's
-reporting duties belong to the issuer and the participants the deployment
-serves.
+validated. Redemption at the asset's redemption basis, reserve obligations,
+and any jurisdiction's reporting duties belong to the issuer and the
+participants the deployment serves.
 
 ## Changes
 

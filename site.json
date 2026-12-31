@@ -6,21 +6,21 @@
   "tagline": "Autonomous, Quantum-Safe, Multi-Asset Settlement Chain",
   "heroEyebrow": "Open-Source Multi-Asset Settlement Chain",
   "heroTitle": "Chain8: Autonomous, Quantum-Safe, Multi-Asset Settlement Chain",
-  "heroDescription": "A permissioned, account-based, deterministic settlement chain for registered stablecoins. Every stablecoin is an asset row - reference currency, par value, fee cap, issuer authority, reserve eligibility and jurisdiction are configuration, not code. Settlement finality is separated from fiat movement: the chain records settled balances, outstanding redemption claims and day-close exposure for identified participants.",
+  "heroDescription": "A permissioned, account-based, deterministic settlement chain for registered assets. An asset's type is its rule profile - backing basis, redemption basis, mint evidence, income class and denomination - and the stablecoin type is the default: reference currency, per-unit value, fee cap, issuer authority, reserve eligibility and jurisdiction are configuration, not code. Settlement finality is separated from fiat movement: the chain records settled balances, outstanding redemption claims and day-close exposure for identified participants.",
   "accent": "#4F5BD5",
   "pillarsLead": "Chain8 inherits the Sentin8 security model by construction and adds the chain's own guarantees - one supply authority, per-asset reserve coverage, deterministic finality, and post-quantum signatures with no classical fallback.",
   "pillars": [
     {
       "title": "Asset-generic by construction",
-      "summary": "Every operation names an asset_id and validation reads the asset registry row. A new stablecoin is an asset row plus its reserve and regulatory configuration, not a release."
+      "summary": "Every operation names an asset_id and validation reads the asset registry row and its type rule. A new stablecoin is an asset row plus its reserve and regulatory configuration, not a release; a new asset type is a rule-profile row."
     },
     {
       "title": "Supply changes only by mint or redeem",
-      "summary": "An authority-signed mint carrying a reserve attestation reference and a fiat posting reference, or a holder-signed redeem at par with a fee within the asset's own cap. There is no other supply-changing operation."
+      "summary": "An authority-signed mint carrying the settled evidence the asset's rule requires (a reserve attestation and a fiat posting for a stablecoin, a subscription or custody attestation for another type), or a holder-signed redeem at the asset's redemption basis with a fee within the asset's own cap. There is no other supply-changing operation."
     },
     {
-      "title": "Per-asset par test",
-      "summary": "The daily reserve test reads supply at the day-close block height and the reserve market value at the same instant, per asset. The reserve must cover that asset's outstanding par, and no asset's surplus offsets another's shortfall."
+      "title": "Per-asset backing test",
+      "summary": "The daily reserve test reads supply at the day-close block height and the reserve market value at the same instant, per asset. The reserve must cover the outstanding supply on the asset's backing basis (par for a stablecoin, net asset value or spot value for another type), and no asset's surplus offsets another's shortfall."
     },
     {
       "title": "Deterministic finality",
@@ -139,7 +139,7 @@
     "motif": "chain",
     "descriptor": [
       "A permissioned, deterministic settlement",
-      "chain for registered stablecoins."
+      "chain for registered assets."
     ],
     "footer": "Settlement chain  ·  Multi-asset  ·  Finality"
   }

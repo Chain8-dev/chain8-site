@@ -112,7 +112,7 @@ persists them in its own `issuer` schema, with tenant isolation on every table:
 | Table | Purpose and visibility |
 |---|---|
 | `issuer.requests` | Durable intake for mint and redemption, with `idempotency_key`, `payload_digest`, kind, asset, actor, payload and state; env-scoped and unique per `(env_id, kind, idempotency_key)` |
-| `issuer.claims` | Redemption claim projection: immutable terms (amount, fee, reference currency), due day, burn height, payout reference, phase and settlement reference; env-scoped and holder-scoped. Currency and fee come from the projection body, never a fixed currency |
+| `issuer.claims` | Redemption claim projection: immutable terms (amount, fee, reference currency, payout basis), due day, burn height, payout reference, phase and settlement reference; env-scoped and holder-scoped. Currency, payout basis (`par`, `nav`, `in_kind` or `none`) and fee come from the projection body, never a fixed currency |
 | `issuer.payouts` | Payout dispatch record with scheme, transfer ID, posting ID, amount, currency and status (`pending`, `posted`, `failed`, `cleared`); env-scoped |
 | `issuer.funding` | Verified or rejected bank funding evidence with posting reference and evidence JSON; env-scoped |
 | `issuer.mint_receipts` | One receipt per `(env_id, asset_id, posting_ref)` recording the committed block height; env-scoped |
@@ -134,8 +134,8 @@ Shield and the named scope:
 | `POST /v1/redemptions` | `chain8:issuer:redemptions:write`. Requires `idempotency-key`; hashes the request body; inserts `issuer.requests`; returns 202 with `request_id` or 409 on a different replay |
 | `POST /v1/mints` | `chain8:issuer:mints:write`. Same durable-intake contract for a mint request |
 | `GET /v1/requests/{id}` | `chain8:issuer:requests:read`. Returns the stored request kind, asset, actor, payload, state and error code |
-| `GET /v1/claims/{id}` | `chain8:issuer:requests:read`. Returns claim terms, fee, due day and phase |
-| `POST /v1/daily-limits` | `chain8:issuer:limits:write`. Upserts a per-asset, per-day limit with reason and disclosure reference |
+| `GET /v1/claims/{id}` | `chain8:issuer:requests:read`. Returns claim terms, fee, the redemption basis (`par`, `nav`, `in_kind` or `none`), reference currency, due day and phase |
+| `POST /v1/daily-limits` | `chain8:issuer:limits:write`. Upserts a per-asset, per-day limit with reason and disclosure reference. A malformed `day` is a 400 naming the field, never a database 500 |
 | `GET /v1/daily-limits` | `chain8:issuer:requests:read`. Reads the recorded limit state for an asset-day, or 404 |
 
 The enrolled service also serves the operator surface (SDUI,
@@ -143,7 +143,7 @@ The enrolled service also serves the operator surface (SDUI,
 
 | Route | Gate and behavior |
 |---|---|
-| `GET /v1/admin/ui/{page}` | `chain8:issuer:requests:read`. SDUI page definition for `overview`, `requests`, `mints/new`, `redemptions/new`, `claims`, `funding`, `limits`, `limits/new` or `settings`; an unknown page returns 404 |
+| `GET /v1/admin/ui/{*page}` | `chain8:issuer:requests:read`. SDUI page definition for `overview`, `requests`, `mints/new`, `redemptions/new`, `claims`, `funding`, `limits`, `limits/new` or `settings`; an unknown page returns 404. The route is a wildcard so nested two-segment page routes resolve |
 | `GET /v1/admin/overview` | `chain8:issuer:requests:read`. Issuance posture counters: requests per kind, open/reconciling/settled claims and verified funding |
 | `GET /v1/admin/requests`, `GET /v1/admin/claims`, `GET /v1/admin/funding`, `GET /v1/admin/limits` | `chain8:issuer:requests:read`. Intake requests, redemption claims, funding references and daily limits |
 | `GET /v1/admin/settings` | `chain8:issuer:requests:read`. Read-only posture: environment and the signing boundary |
@@ -164,7 +164,7 @@ caller. The SDUI data endpoints are admin-relative (`/requests`); the renderer
 prepends `/v1/admin` itself.
 | `POST /v1/funding` | `chain8:issuer:mints:write`. Records a verified or rejected bank funding reference and posting identity |
 | `POST /v1/mint-receipts` | `chain8:issuer:mints:write`. Records one receipt per asset and posting reference, reporting a replay on exact redelivery |
-| `POST /v1/claims` | `chain8:issuer:redemptions:write`. Projects a finalized burn into `issuer.claims` with its original due day, payout reference, fee and the asset's reference currency; an existing claim is returned without changing its phase |
+| `POST /v1/claims` | `chain8:issuer:redemptions:write`. Projects a finalized burn into `issuer.claims` with its original due day, payout reference, fee, payout basis and the asset's reference currency; an existing claim is returned without changing its phase. The reference currency is at least three uppercase letters; the payout basis must be `par`, `nav`, `in_kind` or `none` |
 | `POST /v1/claims/{id}/dispatch` | `chain8:issuer:redemptions:write`. Locks the claim row and moves `ready` to `reconciling` exactly once, returning the payout reference; any other phase returns 409 |
 | `POST /v1/claims/{id}/reconcile` | `chain8:issuer:redemptions:write`. Applies `settled` with a posting reference, `unpaid` back to `ready`, or `unknown` leaving the claim reconciling; a settled claim cannot reopen |
 | `POST /v1/internal/schedules/run` | `chain8:issuer:schedules:write`. Internal Cron proxy-back entry for claim dispatch and reconciliation work |
@@ -204,7 +204,7 @@ sequenceDiagram
             P-->>I: settled or confirmed unpaid
         end
     else phase is reconciling
-        I-->>I: no second dispatch; query original terms
+        I-->>I: no second dispatch - query original terms
     end
 ```
 

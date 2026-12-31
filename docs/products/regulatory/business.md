@@ -67,10 +67,10 @@ obligation surface. It delivers:
 | Capability | Business rule |
 |---|---|
 | Assess activation | Require all approval classes for the scope with a nonzero reference and expiry on or after the day |
-| Build a filing | Require every day in the inclusive period, increasing heights, nonzero roots, evidence and par |
+| Build a filing | Require every day in the inclusive period, increasing heights, nonzero roots, evidence and per-unit value, with a declared backing basis |
 | Calculate resident activity | Use residency at the event, not the holder's present address; only the matching jurisdiction counts |
 | Handle duplicates | A repeated movement ID with identical values counts once; different values disqualify the schedule |
-| Count breaches | Include every day where reserve is below checked supply times par; never hide a breach |
+| Count breaches | Include every day where reserve is below checked supply times the pinned per-unit value on the asset's declared basis; never hide a breach |
 | Publish metrics | Allow only issued, redeemed and breach fields selected in the approved template with nonblank captions |
 | Calculate notices | Count fee, standard-change, data-change and location-change notices from the jurisdiction's rule profile |
 | Calculate reviews | Annual and independent review cadence from the jurisdiction's rule profile |

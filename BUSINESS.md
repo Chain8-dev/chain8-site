@@ -14,7 +14,7 @@ Chain8:Site is the **public face of the multi-asset settlement chain**
   integrator, and which guarantees the chain enforces, so an issuer, a bank,
   or a validator operator can evaluate Chain8 without reading code.
 - **The compliance story in business language** - one supply authority, a
-  per-asset daily par test, deterministic finality, admission bound to a
+  per-asset daily backing test, deterministic finality, admission bound to a
   verified legal entity, and records retained for the jurisdiction's horizon.
 - **The integrator's entry point** - the developer lifecycle, the three
   protocol flows, and the full API surface generated from each service's own

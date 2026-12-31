@@ -62,7 +62,7 @@ sequenceDiagram
     end
 ```
 
-Scope identifiers, day, cutoff, height, par and root must be nonzero. Currency consists of uppercase letters. The eligible class set cannot contain zero. Both circulating par and circulating par plus reserved debt must fit the amount type.
+Scope identifiers, day, cutoff, height, par and root must be nonzero. Currency consists of uppercase letters. The backing basis on a pinned close is one of `par`, `nav` or `quantity`. The eligible class set cannot contain zero. Both the required backing and the required backing plus reserved debt must fit the amount type. The `par` is the per-unit value on the asset's backing basis: par for a stablecoin, net asset value or spot value for another asset type ([asset types](https://github.com/Chain8-dev/chain8/blob/main/design/asset-types.md)).
 
 ```mermaid
 sequenceDiagram
@@ -106,8 +106,9 @@ values in its own `reserve` schema, with tenant isolation on every table:
 
 | Table | Purpose and visibility |
 |---|---|
+| `reserve.asset_types` | The asset-type rule row per `(env_id, asset_id)`: the type name, backing basis, redemption basis, mint evidence, income class and denomination the mechanism reads; env-scoped. The deployment profile seeds the classified types; an asset type is a row, not a code path |
 | `reserve.classes` | An asset's reserve classes as named rows per `(env_id, asset_id, class_id)`: code, label and whether the class counts toward par coverage; env-scoped. The asset's eligible class set is derived from these rows, never sent by a caller |
-| `reserve.closes` | Pinned exposure per `(env_id, asset_id, day)`: cutoff, currency, custody account, block height and root, supply, par, reserved claims and the eligible class list derived at pin time from `reserve.classes` |
+| `reserve.closes` | Pinned exposure per `(env_id, asset_id, day)`: cutoff, currency, custody account, block height and root, supply, par (the per-unit value on the backing basis), backing basis, reserved claims and the eligible class list derived at pin time from `reserve.classes` |
 | `reserve.positions` | Custodian positions for one evidence version: class, value and encumbered flag; env-scoped |
 | `reserve.valuations` | Accepted valuation revisions per `(asset_id, day)` with version, evidence, eligible value, verdict, shortfall and headroom; unique per `(asset_id, day, evidence)` |
 | `reserve.par_checks` | Recorded outcome per asset-day-version for audit and event alignment |
@@ -122,18 +123,18 @@ values in its own `reserve` schema, with tenant isolation on every table:
 | `GET /v1/par-checks?asset_id=&day=` | `chain8:reserve:checks:read`. Returns the latest accepted verdict, or `incomplete` with version zero when no valuation exists |
 | `POST /v1/valuations` | `chain8:reserve:checks:write`. Locks the close row, recomputes eligible value from unencumbered positions in the close's eligible class set, derives shortfall or headroom, and inserts the valuation; a duplicate version returns 409. A position naming a class the asset has not registered is refused |
 | `GET /v1/attestations/latest?asset_id=&day=` | `chain8:reserve:attestations:read`. Returns the latest evidence reference, credential reference and digest |
-| `POST /v1/closes` | `chain8:reserve:checks:write`. Pins the immutable close for an asset-day from a finalized node close: cutoff, currency, account, height, 32-byte state root, supply, par and reserved claims. The eligible class list is read from `reserve.classes`; an asset with no eligible class returns 422. An identical replay is accepted; different facts under the same asset-day return 409 |
+| `POST /v1/closes` | `chain8:reserve:checks:write`. Pins the immutable close for an asset-day from a finalized node close: cutoff, currency, account, height, 32-byte state root, supply, the per-unit value on the backing basis and the backing basis (`par`, `nav` or `quantity`), and reserved claims. The eligible class list is read from `reserve.classes`; an asset with no eligible class returns 422. An identical replay is accepted; different facts under the same asset-day return 409 |
 | `POST /v1/attestations` | `chain8:reserve:checks:write`. Records a custodian attestation digest and credential reference; the credential value is never stored |
-| `POST /v1/internal/schedules/run` | `chain8:reserve:schedules:write`. Internal Cron proxy-back entry for the daily per-asset par check; reports incomplete closes for the tenant |
+| `POST /v1/internal/schedules/run` | `chain8:reserve:schedules:write`. Internal Cron proxy-back entry for the daily per-asset backing check; reports incomplete closes for the tenant |
 
 The enrolled service also serves the operator surface (SDUI,
 [operator surface](#operator-surface)):
 
 | Route | Gate and behavior |
 |---|---|
-| `GET /v1/admin/ui/{page}` | Any reserve read scope. SDUI page definition for `overview`, `closes`, `valuations`, `classes`, `attestations`, `valuations/new`, `attestations/new` or `settings`; an unknown page returns 404 |
+| `GET /v1/admin/ui/{*page}` | Any reserve read scope. SDUI page definition for `overview`, `closes`, `valuations`, `classes`, `attestations`, `valuations/new`, `attestations/new` or `settings`; an unknown page returns 404. The route is a wildcard so nested two-segment page routes resolve |
 | `GET /v1/admin/overview` | `chain8:reserve:checks:read`. Reserve posture counters: pinned closes, covered/breached/incomplete verdicts and attestations |
-| `GET /v1/admin/closes`, `GET /v1/admin/valuations` | `chain8:reserve:checks:read`. Pinned closes and recorded valuations with eligible value, verdict, shortfall and headroom |
+| `GET /v1/admin/closes`, `GET /v1/admin/valuations` | `chain8:reserve:checks:read`. Pinned closes (with the per-unit value and the backing basis) and recorded valuations with eligible value, verdict, shortfall and headroom |
 | `GET /v1/admin/attestations` | `chain8:reserve:attestations:read`. Attestation rows with evidence reference, hex digest and credential reference; the credential value is never stored |
 | `GET /v1/admin/classes` | `chain8:reserve:checks:read`. The asset's registered reserve classes with code, label and eligibility |
 | `GET /v1/admin/settings` | `chain8:reserve:checks:read`. Read-only posture: environment, par-test contract and credential-reference rule |
@@ -145,7 +146,7 @@ The enrolled service also serves the operator surface (SDUI,
 The console is a rendering host: the service defines its admin pages in
 `src/admin_ui.rs`, the console paints them through the shared `Sentin8SduiPage`,
 and the sidebar entries are published by `admin_ui` in the registration so
-`vertical enroll` writes them. The daily par test stays per asset at the
+`vertical enroll` writes them. The daily backing test stays per asset at the
 day-close block height - no operator page aggregates a cross-asset surplus -
 and every data read is gated by the same Shield action as the public API. The
 SDUI data endpoints are admin-relative (`/closes`); the renderer prepends
@@ -258,7 +259,7 @@ The shell provides `GET /v1/health` (no bearer) with `status`, `service`,
 `version`, `build` and, when metrics are enabled, `active_connections`.
 Captain probes it for placement and rolling replacement. A reserve process
 can be healthy while a day is incomplete or breached; those are business
-states reported by the par check, not liveness failures. An incomplete or
+states reported by the backing check, not liveness failures. An incomplete or
 breached close withholds issuance permission.
 
 Captain owns process count and busy/idle scaling. Evaluations serialize per
@@ -350,8 +351,9 @@ pinned height before accepting a valuation.
 ## 8. Invariants, Insecure-Defaults Rejected, Unsafe Rationale
 
 Only unencumbered positions in the pinned eligible class set count. A shortfall
-equals circulating par minus eligible value. Otherwise headroom equals excess
-over circulating par less reserved claims, floored at zero. `Covered` does not
+equals the required backing (supply times the pinned per-unit value on the
+asset's declared basis) minus eligible value. Otherwise headroom equals excess
+over the required backing less reserved claims, floored at zero. `Covered` does not
 certify that every outstanding claim is backed. Missing evidence is
 incomplete, never zero reserve and never covered. A correction cannot move the
 pin. No unsafe code is used.

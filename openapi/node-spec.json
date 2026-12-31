@@ -1234,7 +1234,12 @@
           "reserve",
           "par",
           "cap_bps",
-          "version"
+          "version",
+          "backing",
+          "redemption",
+          "evidence",
+          "income_allowed",
+          "decimals"
         ],
         "properties": {
           "asset_id": {
@@ -1242,11 +1247,29 @@
             "format": "int64",
             "description": "Asset identifier."
           },
+          "backing": {
+            "type": "string",
+            "description": "Backing basis: `par`, `nav` or `quantity`."
+          },
           "cap_bps": {
             "type": "integer",
             "format": "int32",
             "description": "Redemption fee cap in basis points.",
             "minimum": 0
+          },
+          "decimals": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Unit denomination (0..18).",
+            "minimum": 0
+          },
+          "evidence": {
+            "type": "string",
+            "description": "Mint evidence: `fiat_posting`, `subscription`, `custody_attestation`\nor `in_kind_deposit`."
+          },
+          "income_allowed": {
+            "type": "boolean",
+            "description": "Whether the asset's type declares an income class."
           },
           "issuer": {
             "type": "integer",
@@ -1256,7 +1279,11 @@
           "par": {
             "type": "integer",
             "format": "int64",
-            "description": "Par value in fiat minor units."
+            "description": "Per-unit value on the asset's backing basis (par for a stablecoin)."
+          },
+          "redemption": {
+            "type": "string",
+            "description": "Redemption basis: `par`, `nav`, `in_kind` or `none`."
           },
           "reserve": {
             "type": "integer",

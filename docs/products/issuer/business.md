@@ -19,12 +19,13 @@ SPDX-License-Identifier: Apache-2.0
 ## 1. Business Purpose
 
 Chain8:Issuer ensures that issuance is backed and that redemption is paid at
-par without duplicate payment. It delivers:
+the asset's redemption basis without duplicate payment. It delivers:
 
 - **Funded issuance** - a mint is authorized only after a settled bank credit
   matches the expected tenant, asset, accounts, currency and amount.
-- **Par redemption** - a holder may request redemption of any positive amount
-  at par, with a fee within the asset's cap and no minimum.
+- **Basis redemption** - a holder may request redemption of any positive
+  amount at the asset's redemption basis, with a fee within the asset's cap and
+  no minimum.
 - **A firm deadline** - the asset rule window after intake is recorded on
   the claim and never reset by a retry or exception.
 - **Safe reconciliation** - a lost bank response keeps the claim open; only a
@@ -114,8 +115,8 @@ it. A decision result is not a payment receipt.
 5. A clearing credit is not proof of beneficiary receipt.
 6. A settled claim cannot reopen on late negative evidence.
 7. A due day never resets after an exception, escalation or retry.
-8. Redemption is at par, on request, with no minimum, within the asset rule
-   window, with a fee at or below the asset cap.
+8. Redemption is at the asset's redemption basis, on request, with no minimum,
+   within the asset rule window, with a fee at or below the asset cap.
 9. A payout uses an immutable claim-scoped idempotency key and the original
    instruction for every lookup and retry.
 10. A daily limit applies only to a recorded reserve-market liquidity
@@ -125,7 +126,7 @@ it. A decision result is not a payment receipt.
 
 | Persona | What they do |
 |---|---|
-| Holder | Request redemption of any positive amount and receive fiat at par within the asset rule window |
+| Holder | Request redemption of any positive amount and receive value at the asset's redemption basis within the asset rule window |
 | Issuer operator | Review funding, authorize mint, manage asset and limit configuration |
 | Treasury analyst | Verify a funding credit and monitor open redemptions |
 | Redemption operator | Check whether a claim is ready, reconciling or settled and decide a safe retry |

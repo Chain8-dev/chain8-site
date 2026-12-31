@@ -13,7 +13,7 @@ by the vertical's Playwright suite through the console and the BFF proxy.
 1. The issuer matches a settled fiat credit to the expected tenant, asset,
    accounts, currency and gross amount.
 2. The reserve ledger records a custodian attestation and a valuation; the
-   daily par test at the day-close height reports covered.
+   daily backing test at the day-close height reports covered.
 3. The issuer authority signs a `mint` carrying the reserve attestation
    reference and the fiat posting reference.
 4. The node validates the asset row, the admitted unfrozen recipient, the
@@ -35,7 +35,8 @@ POST /v1/mints
 ## The redemption round
 
 1. The holder signs a `redeem` with a fee within the asset's own cap; the
-   node burns the units and creates a redemption claim at par.
+   node burns the units and creates a redemption claim at the asset's
+   redemption basis.
 2. The issuer dispatches one payout after the finalized burn, at the asset's
    rule window due day.
 3. A settlement posting reconciles the claim; an unpaid outcome returns it to

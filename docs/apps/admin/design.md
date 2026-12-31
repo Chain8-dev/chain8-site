@@ -82,6 +82,15 @@ routes. The table widgets fetch `{BFF}/proxy/{service}/v1/admin{data_endpoint}`
 and the forms post to the definition's submit endpoint; the app compiles no
 page definition and no data query.
 
+**Route handling.** The shell renders every hash route itself (it reads
+`location.hash` on start and listens to `hashchange`), so a browser route
+change must not push a second page. The root `MaterialApp` therefore declares
+`onGenerateRoute`, returning a route that keeps the requested settings: without
+it Flutter's Router asks `onGenerateRoute`/`onUnknownRoute` for the pushed name,
+gets null, and throws `Null check operator used on a null value`; a route with
+no name makes Flutter report `/` back to the engine, which resets the address
+bar and drops the hash the operator navigated to.
+
 ## 3. Data Model
 
 The app holds no persistent data. Its in-memory state is:
